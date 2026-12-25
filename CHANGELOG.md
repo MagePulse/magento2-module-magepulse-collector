@@ -1,3 +1,15 @@
+## [0.1.3](https://github.com/MagePulse/magento2-module-magepulse-collector/compare/v0.1.2...v0.1.3) (2026-12-25)
+
+
+### Bug Fixes
+
+* define the ACL resource used by the Collector config section ([fc6d155](https://github.com/MagePulse/magento2-module-magepulse-collector/commit/fc6d155915da55bd444f2defd4b81872e7014d1e))
+* keep development files out of the Composer dist ([0ae49ca](https://github.com/MagePulse/magento2-module-magepulse-collector/commit/0ae49caa070bf560250df08bfb745557c70aaef3))
+* return a JSON error on any failure and cache the retrieve response for 5 minutes ([9a810ee](https://github.com/MagePulse/magento2-module-magepulse-collector/commit/9a810ee426143b1c7241d898f5a3a49ed61c4cca))
+* treat a corrupt cached response as a cache miss ([9155f34](https://github.com/MagePulse/magento2-module-magepulse-collector/commit/9155f34953854904dc640670f46e71af1a89c785))
+
+
+
 ## [0.1.2](https://github.com/MagePulse/magento2-module-magepulse-collector/compare/v0.1.1...v0.1.2) (2026-12-25)
 
 
@@ -44,15 +56,6 @@
 
 * Add module sequence dependency for MagePulse_Core in module.xml ([8ead4df](https://github.com/MagePulse/magento2-module-magepulse-collector/commit/8ead4df711a2d7cbcf543c933a507a343f365244))
 * Added missing application state to MagentoModel Collector. ([f4b77e6](https://github.com/MagePulse/magento2-module-magepulse-collector/commit/f4b77e65cb331ae9acffc300e618eb5d3b793e9d))
-
-
-
-## [0.0.4](https://github.com/MagePulse/magento2-module-magepulse-collector/compare/v0.0.3...v0.0.4) (2025-05-22)
-
-
-### Bug Fixes
-
-* Update action versions in workflows and enhance module data retrieval ([1ba3000](https://github.com/MagePulse/magento2-module-magepulse-collector/commit/1ba3000828d0a440eb5b1e9fac920d758f4b6ae6))
 
 
 
