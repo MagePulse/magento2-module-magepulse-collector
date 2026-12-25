@@ -94,6 +94,22 @@ class SecurityModelTest extends TestCase
         $this->assertFalse($data['two_factor_auth']['enabled']);
     }
 
+    public function testUnsetConfigValueMeansEnabled(): void
+    {
+        $this->moduleManager->method('isEnabled')->willReturn(true);
+        $this->scopeConfig->method('getValue')->willReturn(null);
+
+        $this->assertTrue($this->model->getData()['two_factor_auth']['enabled']);
+    }
+
+    public function testExplicitFalseMeansDisabled(): void
+    {
+        $this->moduleManager->method('isEnabled')->willReturn(true);
+        $this->scopeConfig->method('getValue')->willReturn(false);
+
+        $this->assertFalse($this->model->getData()['two_factor_auth']['enabled']);
+    }
+
     public function testScopeConfigIsNotQueriedWhenModuleNotInstalled(): void
     {
         $this->moduleManager->method('isEnabled')->willReturn(false);
