@@ -40,12 +40,14 @@ class SecurityModel implements CollectorInterface
     {
         $moduleInstalled = $this->moduleManager->isEnabled('Magento_TwoFactorAuth');
 
+        // Stock Magento never defines this value, so unset means 2FA is on. Modules that
+        // switch 2FA off (e.g. MarkShust_DisableTwoFactorAuth) store an explicit 0.
+        $value = $moduleInstalled ? $this->scopeConfig->getValue('twofactorauth/general/enable') : null;
+
         return [
             'two_factor_auth' => [
                 'module_installed' => $moduleInstalled,
-                'enabled' => $moduleInstalled
-                    ? (bool) $this->scopeConfig->getValue('twofactorauth/general/enable')
-                    : null,
+                'enabled' => $moduleInstalled ? ($value === null || (bool) $value) : null,
             ],
         ];
     }
