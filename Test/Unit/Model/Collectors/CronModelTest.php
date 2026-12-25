@@ -38,6 +38,18 @@ class CronModelTest extends TestCase
         $this->model = new CronModel($this->collectionFactory);
     }
 
+    /**
+     * getFinishedAt/getScheduledAt are magic getters on Schedule, so createMock() cannot configure them.
+     */
+    private function buildScheduleMock(): Schedule
+    {
+        return $this->getMockBuilder(Schedule::class)
+            ->disableOriginalConstructor()
+            ->onlyMethods(['getId'])
+            ->addMethods(['getFinishedAt', 'getScheduledAt'])
+            ->getMock();
+    }
+
     private function buildCollectionMock(?string $finishedAt, ?string $scheduledAt): Collection
     {
         $collection = $this->createMock(Collection::class);
@@ -45,7 +57,7 @@ class CronModelTest extends TestCase
         $collection->method('setOrder')->willReturnSelf();
         $collection->method('setPageSize')->willReturnSelf();
 
-        $item = $this->createMock(Schedule::class);
+        $item = $this->buildScheduleMock();
         $item->method('getId')->willReturn(null);
         $item->method('getFinishedAt')->willReturn($finishedAt);
         $item->method('getScheduledAt')->willReturn($scheduledAt);
@@ -88,7 +100,7 @@ class CronModelTest extends TestCase
         $successCollection->method('setOrder')->willReturnSelf();
         $successCollection->method('setPageSize')->willReturnSelf();
 
-        $successItem = $this->createMock(Schedule::class);
+        $successItem = $this->buildScheduleMock();
         $successItem->method('getId')->willReturn('1');
         $successItem->method('getFinishedAt')->willReturn($recentTimestamp);
         $successCollection->method('getFirstItem')->willReturn($successItem);
@@ -98,7 +110,7 @@ class CronModelTest extends TestCase
         $errorCollection->method('setOrder')->willReturnSelf();
         $errorCollection->method('setPageSize')->willReturnSelf();
 
-        $emptyItem = $this->createMock(Schedule::class);
+        $emptyItem = $this->buildScheduleMock();
         $emptyItem->method('getId')->willReturn(null);
         $errorCollection->method('getFirstItem')->willReturn($emptyItem);
 
@@ -123,7 +135,7 @@ class CronModelTest extends TestCase
         $successCollection->method('setOrder')->willReturnSelf();
         $successCollection->method('setPageSize')->willReturnSelf();
 
-        $successItem = $this->createMock(Schedule::class);
+        $successItem = $this->buildScheduleMock();
         $successItem->method('getId')->willReturn('1');
         $successItem->method('getFinishedAt')->willReturn($oldTimestamp);
         $successCollection->method('getFirstItem')->willReturn($successItem);
@@ -133,7 +145,7 @@ class CronModelTest extends TestCase
         $errorCollection->method('setOrder')->willReturnSelf();
         $errorCollection->method('setPageSize')->willReturnSelf();
 
-        $emptyItem = $this->createMock(Schedule::class);
+        $emptyItem = $this->buildScheduleMock();
         $emptyItem->method('getId')->willReturn(null);
         $errorCollection->method('getFirstItem')->willReturn($emptyItem);
 
@@ -158,7 +170,7 @@ class CronModelTest extends TestCase
         $errorCollection->method('setOrder')->willReturnSelf();
         $errorCollection->method('setPageSize')->willReturnSelf();
 
-        $errorItem = $this->createMock(Schedule::class);
+        $errorItem = $this->buildScheduleMock();
         $errorItem->method('getId')->willReturn('2');
         $errorItem->method('getScheduledAt')->willReturn($errorTimestamp);
         $errorCollection->method('getFirstItem')->willReturn($errorItem);
