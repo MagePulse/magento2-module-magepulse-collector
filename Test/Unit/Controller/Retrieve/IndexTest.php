@@ -38,6 +38,8 @@ class IndexTest extends TestCase
     private array $data = [];
     private int $code = 0;
     private Index $controller;
+    private string $license = 'license';
+    private string $publicKey = 'public';
 
     protected function setUp(): void
     {
@@ -56,8 +58,8 @@ class IndexTest extends TestCase
         $config = $this->createMock(ConfigProvider::class);
         $config->method('isEnabled')->willReturn(true);
         $config->method('isConfigured')->willReturn(true);
-        $config->method('getSiteLicense')->willReturn('license');
-        $config->method('getPublicKey')->willReturn('public');
+        $config->method('getSiteLicense')->willReturnCallback(fn () => $this->license);
+        $config->method('getPublicKey')->willReturnCallback(fn () => $this->publicKey);
 
         $encryptor = $this->createMock(Encryptor::class);
         $encryptor->method('encrypt')->willReturn('cipher');
@@ -105,5 +107,37 @@ class IndexTest extends TestCase
 
         $this->assertSame(200, $this->code);
         $this->assertSame('old', $this->data['encryptedData']);
+    }
+
+    public function testCorruptCacheEntryIsTreatedAsAMiss(): void
+    {
+        $this->cache->method('load')->willReturnOnConsecutiveCalls('{"error":fal', '"text"', '[]');
+        $this->collector->expects($this->exactly(3))->method('collect')->willReturn([]);
+        $this->cache->expects($this->exactly(3))->method('save');
+
+        for ($i = 0; $i < 3; $i++) {
+            $this->controller->execute();
+
+            $this->assertSame(200, $this->code);
+            $this->assertSame('cipher', $this->data['encryptedData']);
+        }
+    }
+
+    public function testCacheKeyChangesWithTheLicenceAndThePublicKey(): void
+    {
+        $keys = [];
+        $this->cache->method('load')->willReturnCallback(function ($key) use (&$keys) {
+            $keys[] = $key;
+            return '{"encryptedData":"old"}';
+        });
+
+        $this->controller->execute();
+        $this->license = 'other-license';
+        $this->controller->execute();
+        $this->license = 'license';
+        $this->publicKey = 'other-public';
+        $this->controller->execute();
+
+        $this->assertCount(3, array_unique($keys));
     }
 }
