@@ -89,8 +89,10 @@ class Index implements HttpGetActionInterface
                 $this->configProvider->getSiteLicense() . '|' . $this->configProvider->getPublicKey()
             );
             $cached = $this->cache->load($cacheKey);
-            if ($cached) {
-                $result->setData(json_decode($cached, true, 512, JSON_THROW_ON_ERROR));
+            $hit = $cached ? json_decode($cached, true) : null;
+            // An unreadable entry is a miss: it gets collected again and overwritten.
+            if (isset($hit['encryptedData'])) {
+                $result->setData($hit);
                 $result->setHttpResponseCode(200);
                 return $result;
             }
