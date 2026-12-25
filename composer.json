@@ -23,6 +23,7 @@
     }
   ],
   "require": {
+    "php": ">=7.4",
     "magento/framework": "*",
     "magepulse/magento2-module-core": "*",
     "ext-sodium": "*"
