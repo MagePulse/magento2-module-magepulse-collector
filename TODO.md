@@ -8,14 +8,15 @@ Items are removed from this file once completed. Numbers re-index after each rem
 
 ### Critical / High
 
-- [ ] **#1 — No authentication on `/magepulse_collector/retrieve/index`** — endpoint is publicly
-  accessible with no token, signature, or IP check. Only guards against the `isEnabled()` flag.
-  Consider a shared secret or HMAC-signed request from the MagePulse server.
+- [ ] **#1 — No authentication on `/magepulse_collector/retrieve/index`** — anyone can request
+  the (encrypted) payload. Needs signed requests, which needs a backend change first: the backend
+  would send a timestamped `crypto_box` token using the keys both sides already hold, and the
+  module would verify it (optional at first, required once the backend sends it).
   _Controller/Retrieve/Index.php_
 
-- [ ] **#2 — No rate limiting on endpoints** — both `/retrieve` and `/ping` are unprotected against
-  abuse (DoS, scraping). Implement rate limiting or rely on server-level controls and document
-  the expectation.
+- [ ] **#2 — Rate limiting is partial** — `/retrieve` responses are cached for 5 minutes, so
+  repeat hits do not re-run the collectors. Concurrent hits on a cold cache and failed requests
+  still do, and neither `/retrieve` nor `/ping` is rate-limited. Use server-level controls.
 
 
 ### Medium
@@ -72,7 +73,3 @@ Items are removed from this file once completed. Numbers re-index after each rem
 - [ ] **#13 — No service contracts** — public operations (`Collector`, `Encryptor`,
   `ConfigProvider`) expose concrete classes rather than interfaces. Define interfaces to allow
   third-party DI substitution without touching controller code.
-
-- [ ] **#14 — `MagePulse_Collector::config` ACL resource not defined in this module** — it is
-  referenced in `system.xml` but assumed to be declared in `MagePulse_Core`. Add an `acl.xml`
-  to this module defining the resource explicitly, or document the dependency.
