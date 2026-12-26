@@ -12,13 +12,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-Tests and code quality checks run through Magento's test framework via CI. The project uses a custom GitHub Action (`clivewalkden/magento-actions@master`) targeting Magento 2.4.6-p8.
+CI (`.github/workflows/main.yml`) does not install Magento. It lints on PHP 7.4, then on PHP 8.3 installs the small Composer project in `.github/ci/` (`magento/framework` from mirror.mage-os.org) and runs unit tests, PHPCS (Magento2, severity 10) and PHPStan (level 2). It does not cover `setup:install`, DI compile or PHPMD.
 
-CI runs these checks on every push:
-- **Unit tests**: `dev/tests/unit/phpunit.xml.dist` (run within Magento instance)
-- **PHPStan**: Static analysis on module code
-- **Mess Detector (PHPMD)**: Code quality metrics
-- **PHPCS**: Magento2 coding standards
+To run the same checks locally (PHP 8.3):
+
+```bash
+composer update -d .github/ci
+cd .github/ci
+vendor/bin/phpunit -c phpunit.xml
+vendor/bin/phpcs --standard=Magento2 --severity=10 --extensions=php,phtml --ignore='*/.github/*' ../..
+vendor/bin/phpstan analyse --memory-limit=1G -c phpstan.neon
+```
 
 Local key generation utility:
 ```bash
