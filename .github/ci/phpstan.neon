@@ -1,0 +1,9 @@
+includes:
+    - vendor/bitexpert/phpstan-magento/extension.neon
+parameters:
+    level: 2
+    paths:
+        - ../..
+    excludePaths:
+        - ../../.github/*
+        - ../../Test/*
