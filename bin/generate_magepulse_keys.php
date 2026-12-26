@@ -1,5 +1,7 @@
 #!/usr/bin/env php
 <?php
+// Command-line developer tool, not part of the module runtime: exit, echo and require are how it works.
+// phpcs:disable Magento2.Security.LanguageConstruct, Magento2.Security.IncludeFile
 declare(strict_types=1);
 /**
  * Simple utility to generate a MagePulse keypair using the same logic as the module's Key service.
